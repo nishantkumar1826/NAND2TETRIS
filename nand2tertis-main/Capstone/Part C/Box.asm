@@ -1,79 +1,64 @@
+// =============================================================
+// Box.asm - Nand2Tetris Capstone, Part C
+// Nishant Kumar, Roll No. 2501420046, K = 46
+//
+// Shows a black box while any key is pressed, erases it when
+// the key is released.
+//
+// Box: starts at row K = 46, column 0
+//      top-left word = SCREEN + 32*46 = 16384 + 1472 = 17856
+//      20 rows tall, 4 words (64 pixels) wide
+//
+// Variables (assigned by the assembler from RAM 16 upward):
+//   colour (RAM[16])  -1 = black (key pressed), 0 = white
+//   addr   (RAM[17])  screen word of the current row
+//   rows   (RAM[18])  rows still to draw
+// =============================================================
 
-// NAND2TETRIS CAPSTONE - PART C
-// K = 46
-// Box: 64 pixels wide, 20 rows tall
-// Starting screen address = 17888
-
-(START)
-    // Check keyboard
+(MAIN)
     @KBD
-    D=M
-    @BLACK
-    D;JGT
-
-    // No key pressed: draw white
-    @VALUE
-    M=0
+    D=M             // D = key code (0 if no key)
+    @PRESSED
+    D;JGT           // key pressed -> black
+    @colour
+    M=0             // no key -> white (erase)
     @DRAW
     0;JMP
-
-(BLACK)
-    // Key pressed: draw black
-    @VALUE
-    M=-1
+(PRESSED)
+    @colour
+    M=-1            // -1 = all 16 bits set = 16 black pixels
 
 (DRAW)
-    // Starting address: SCREEN + 32*47 = 17888
-    @17888
+    @17856          // SCREEN + 32*46  (row 46 = K)
     D=A
-    @ADDR
-    M=D
-
-    // 20 rows
+    @addr
+    M=D             // addr = first word of the box
     @20
     D=A
-    @ROWS
-    M=D
+    @rows
+    M=D             // rows = 20
 
-(ROW_LOOP)
-    // Four words = 64 pixels
-    @4
-    D=A
-    @COLS
-    M=D
-
-(COL_LOOP)
-    // Write black or white
-    @VALUE
-    D=M
-    @ADDR
+(ROWLOOP)
+    @colour
+    D=M             // D = colour for this row
+    @addr
     A=M
-    M=D
+    M=D             // word 1 (pixels 0-15)
+    A=A+1
+    M=D             // word 2 (pixels 16-31)
+    A=A+1
+    M=D             // word 3 (pixels 32-47)
+    A=A+1
+    M=D             // word 4 (pixels 48-63)
 
-    // Move to next screen word
-    @ADDR
-    M=M+1
-
-    // Decrease column counter
-    @COLS
-    M=M-1
-    D=M
-    @COL_LOOP
-    D;JGT
-
-    // Skip remaining 28 words to next screen row
-    @28
+    @32
     D=A
-    @ADDR
-    M=D+M
+    @addr
+    M=D+M           // addr = addr + 32 -> next screen row
+    @rows
+    MD=M-1          // rows = rows - 1
+    @ROWLOOP
+    D;JGT           // more rows? draw the next one
 
-    // Decrease row counter
-    @ROWS
-    M=M-1
-    D=M
-    @ROW_LOOP
-    D;JGT
-
-    // Check keyboard again
-    @START
-    0;JMP
+    @MAIN
+    0;JMP           // check the keyboard again
