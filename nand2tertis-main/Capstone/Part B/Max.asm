@@ -1,24 +1,27 @@
-// Computes the maximum of RAM[0] and RAM[1]
-// Stores the result in RAM[2]
+// Max.asm
+// Computes the maximum of RAM[0] and RAM[1].
+// Stores the result in RAM[2].
 
-@0
+@R0
 D=M
-@1
+@R1
 D=D-M
-@OUTPUT_FIRST
+@R0_IS_GREATER
 D;JGT
 
-@1
+// R1 is greater than or equal to R0.
+@R1
 D=M
-@2
+@R2
 M=D
 @END
 0;JMP
 
-(OUTPUT_FIRST)
-@0
+// R0 is greater than R1.
+(R0_IS_GREATER)
+@R0
 D=M
-@2
+@R2
 M=D
 
 (END)

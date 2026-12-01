@@ -1,8 +1,9 @@
+// Add.asm
+// Computes R0 = 2 + 3 and stores the result in RAM[0].
 
-// Adds 2 and 3
 @2
 D=A
 @3
 D=D+A
-@0
+@R0
 M=D
